@@ -2,15 +2,13 @@
 
 ## Project overview
 
-This project examines delivery performance and logistics-cost patterns in a pharmaceutical supply chain supporting healthcare programmes across multiple countries. Using shipment-level identifiers and line-item logistics data, the analysis explores where delivery delays are concentrated, how performance changes over time, and which operational dimensions warrant closer monitoring.
-
-The work combines Python-based exploratory data analysis (EDA) with an interactive Tableau dashboard and a written project report. The objective is to turn shipment records into operational insights that can support more focused delivery-risk monitoring and supply-chain planning.
+This project analyses pharmaceutical supply-chain delivery performance and logistics-cost patterns across multiple countries. It combines Python-based exploratory data analysis (EDA), an interactive Tableau dashboard, and a written report to identify where delivery delays are concentrated and which operational dimensions warrant closer monitoring.
 
 ## Business problem
 
-Reliable delivery is essential in pharmaceutical distribution. A shipment arriving after its scheduled date can create downstream planning pressure and increase the risk of stock disruption. At the same time, transportation decisions affect logistics expenditure and the efficient use of programme funds.
+Reliable delivery is essential in pharmaceutical distribution. Late shipments can create downstream planning pressure and increase the risk of stock disruption, while transportation decisions affect logistics expenditure and the efficient use of programme funds.
 
-The analysis considers delivery timeliness alongside shipment mode, destination country, vendor, fulfilment channel, manufacturing site, procurement lead time, and freight-cost measures.
+The analysis examines delivery timeliness across shipment mode, destination country, vendor, fulfilment channel, manufacturing site, procurement lead time, and freight-cost measures.
 
 ## Business questions
 
@@ -20,45 +18,40 @@ The analysis considers delivery timeliness alongside shipment mode, destination 
 4. Which vendors and manufacturing sites should be prioritised for performance monitoring?
 5. How do fulfilment channels and INCO terms relate to delivery outcomes?
 6. How does freight expenditure compare with shipment value and weight across transportation modes?
-7. What practical monitoring and process improvements are supported by the observed patterns?
+7. What operational monitoring and process improvements are supported by the observed patterns?
 
-## Dataset
+## Dataset and access
 
-The repository includes two related CSV inputs:
+The analysis uses the SCMS Delivery History dataset at line-item level.
 
-| File | Purpose |
-|---|---|
-| `data/raw/SCMS_Delivery_History_Dataset.csv` | Shipment and line-item source data used for initial data inspection |
-| `data/processed/SCMS_Freight_Weight_Resolved.csv` | Prepared dataset containing resolved freight-cost and weight fields used in the cleaning and analysis workflow |
-
-### Dataset profile
-
-The supplied source data contains:
-
-- **10,324** line-item records
-- **33** columns in the original dataset
-- **7,030** distinct ASN/DN shipment identifiers
-- **43** destination countries
-- **73** vendors
-- **88** manufacturing sites
+The supplied project materials describe:
+- 10,324 line-item records
+- 33 original columns
+- 7,030 distinct ASN/DN shipment identifiers
+- 43 destination countries
+- 73 vendors
+- 88 manufacturing sites
 - Four shipment modes: Air, Air Charter, Ocean, and Truck
-- Scheduled delivery dates spanning **2006–2015**
+- Scheduled delivery dates spanning 2006–2015
 
-**Important data-grain distinction:** the source file is at line-item level. Multiple rows can belong to the same ASN/DN shipment identifier. Therefore, 10,324 rows should not be described as 10,324 distinct shipments. The project report's headline shipment metrics refer to 7,030 shipment identifiers.
+**Data-grain note:** Multiple line items can belong to the same ASN/DN shipment identifier. Therefore, 10,324 rows should not be described as 10,324 distinct shipments. Shipment-level metrics use the 7,030 distinct identifiers.
 
-The resolved dataset has the same 10,324 records and retains the original 33 columns, with two additional fields: `Freight Cost resolved` and `Weight resolved`. The two supplied files were checked against one another by the unique `ID` field; their shared columns match after aligning records by `ID`.
+The notebook workflow expects the following local inputs:
 
-### Data provenance
+| Expected file | Purpose |
+|---|---|
+| `data/raw/SCMS_Delivery_History_Dataset.csv` | Original shipment and line-item source data |
+| `data/processed/SCMS_Freight_Weight_Resolved.csv` | Prepared data with resolved freight-cost and weight fields |
 
-The dataset files are included as supplied for this project. The original provider attribution and redistribution terms were not stated in the accompanying project materials. Confirm the original source's attribution and data-sharing requirements before making the data publicly available.
+**The CSV files are not included in this repository at present.** The repository contains the analysis notebook, report, and Tableau workbook. Add the two source files locally at the paths above before rerunning the notebook. The original dataset provider attribution and redistribution terms were not established in the supplied project materials; confirm the applicable terms before publishing or redistributing the data.
 
 ## Analytical workflow
 
 The notebook follows a structured EDA process:
 
-1. **Data understanding** — inspect dimensions, data types, descriptive statistics, unique values, duplicate records, and missingness.
+1. **Data understanding** — inspect dimensions, data types, descriptive statistics, unique values, duplicates, and missingness.
 2. **Data-quality assessment** — review placeholder strings, incomplete dates, and missing logistics attributes.
-3. **Data preparation** — use the supplied freight/weight-resolved file, standardise date and numeric types, and remove fields outside the logistics-analysis scope.
+3. **Data preparation** — use the supplied freight/weight-resolved input, standardise date and numeric types, and remove fields outside the logistics-analysis scope.
 4. **Missing-value treatment** — impute shipment mode within country and fulfilment groups where a group mode is available; estimate missing insurance using the median insurance-to-item-value ratio; retain other unresolvable values as missing.
 5. **Feature engineering** — derive delivery delay, on-time status, delay category, procurement lead time, freight as a percentage of item value, freight per kilogram, calendar year/quarter, and cost per unit.
 6. **Univariate analysis** — examine shipment volumes, delivery delays, freight costs, weights, product groups, countries, vendors, and shipment modes.
@@ -73,21 +66,19 @@ The following headline findings are reported in the supplied project analysis an
 | Area | Finding |
 |---|---|
 | Overall delivery performance | **88.56%** on time; **11.44%** delayed |
-| Annual performance | The highest reported delay rate occurred in **2011 (21.99%)**; performance improved in 2012 before delays rose again during 2013–2014 |
+| Annual performance | Highest reported delay rate occurred in **2011 (21.99%)**; performance improved in 2012 before delays rose again during 2013–2014 |
 | Transportation mode | Truck shipments recorded a **20.67%** delay rate |
 | Destination countries | Burundi, Congo (DRC), South Africa, Mozambique, and Zambia were highlighted as higher-risk destinations after considering shipment volume |
 | External vendors | Aurobindo Pharma Limited, Orgenics Ltd, and CIPLA Limited were highlighted for supplier-performance review after excluding RDC fulfilment |
 | INCO terms | Vendor-side DDP shipments recorded an **18.18%** delay rate; missing INCO-term information among RDC shipments limits operational traceability |
 
-These results point to a delivery-risk profile that varies across time, geography, transportation, and supply-chain partners rather than a single uniform issue.
+These results point to delivery-risk variation across time, geography, transportation, and supply-chain partners rather than a single uniform issue.
 
 ### Freight-cost perspective
 
 The notebook compares freight expenditure with shipment value and weight. It uses freight cost as a percentage of item value and freight cost per kilogram to make comparisons more meaningful than raw freight totals alone. Extreme freight-percentage values are capped for selected visualisations to improve readability; this is a presentation filter, not a claim that the underlying observations are invalid.
 
 ## Business implications and recommendations
-
-The project report recommends a targeted response:
 
 1. **Introduce risk-based monitoring.** Prioritise destinations, vendors, and manufacturing sites where elevated delay rates coincide with meaningful shipment volumes.
 2. **Review truck operations.** Investigate route reliability, carrier performance, scheduling, and border-clearance processes for truck shipments.
@@ -102,7 +93,7 @@ Any change to transportation mix should be assessed against service-level requir
 - **Python** — analysis and data preparation
 - **Pandas** — data manipulation and aggregation
 - **NumPy** — numerical operations and feature engineering
-- **Matplotlib** and **Seaborn** — statistical and exploratory visualisations
+- **Matplotlib** and **Seaborn** — exploratory visualisations
 - **Plotly** — interactive visual analysis
 - **Jupyter Notebook** — analytical workflow
 - **Tableau** — interactive dashboard and business-facing presentation
@@ -112,10 +103,8 @@ Any change to transportation mix should be assessed against service-level requir
 ```text
 SCMS-Pharmaceutical-Supply-Chain-Analysis/
 ├── data/
-│   ├── raw/
-│   │   └── SCMS_Delivery_History_Dataset.csv
-│   └── processed/
-│       └── SCMS_Freight_Weight_Resolved.csv
+│   ├── raw/                 # Add source CSV locally; not tracked
+│   └── processed/           # Add prepared CSV locally; not tracked
 ├── notebooks/
 │   └── SCMS_Delivery_Delay_Analysis.ipynb
 ├── reports/
@@ -128,8 +117,6 @@ SCMS-Pharmaceutical-Supply-Chain-Analysis/
 ```
 
 ## Reproducibility
-
-The notebook has been configured to read both CSV inputs from the repository rather than from remote GitHub URLs. It can locate the data paths when the notebook is opened with either the repository root or the `notebooks/` directory as the working directory.
 
 Python 3.10 or later is recommended.
 
@@ -157,16 +144,17 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Open `notebooks/SCMS_Delivery_Delay_Analysis.ipynb` in Jupyter or VS Code and execute the cells in order. The derived analysis dataset is written to `data/processed/scms_viz_main.csv`.
+Place the two dataset files in the local paths listed in **Dataset and access**. Then open `notebooks/SCMS_Delivery_Delay_Analysis.ipynb` in Jupyter or VS Code and execute the cells in order. The notebook can locate the data paths when opened with either the repository root or the `notebooks/` directory as the working directory. The derived analysis dataset is written to `data/processed/scms_viz_main.csv`.
 
-The supplied notebook has been structurally updated to use the packaged local data files. This repository preparation did not execute the notebook again.
+The notebook has been structurally configured to use local repository paths. This repository publication did not execute the notebook again.
 
 ## Dashboard and report
 
-- The packaged Tableau workbook is available at `tableau/SCMS_Delivery_Delay_Analysis_Dashboard.twbx`.
-- The accompanying written analysis is available at `reports/SCMS_Delivery_Delay_Analysis.docx`.
+- [Tableau dashboard workbook](tableau/SCMS_Delivery_Delay_Analysis_Dashboard.twbx)
+- [Written project report](reports/SCMS_Delivery_Delay_Analysis.docx)
+- [Analysis notebook](notebooks/SCMS_Delivery_Delay_Analysis.ipynb)
 
-The Tableau workbook is included as supplied; its dashboard calculations and visual design have not been modified in this release.
+The Tableau workbook and written report are included as supplied. Their dashboard calculations, visual design, and report content have not been modified in this publication step.
 
 ## Assumptions and limitations
 
